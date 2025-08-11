@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔐 Secure Payment Transfer</title>
+    <style>
+        :root {
+            --primary: #5e35b1;
+            --primary-dark: #4527a0;
+            --success: #43a047;
+            --error: #e53935;
+            --text: #2d3748;
+            --text-light: #718096;
+            --bg: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            padding: 1.5rem;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background-color: #f8fafc;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            outline: none;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(94, 53, 177, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .result-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-text {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #edf2f7;
+            border-radius: 3px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            transition: width 0.3s;
+        }
+
+        .confirmation-details {
+            width: 100%;
+            margin-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .detail-label {
+            color: var(--text-light);
+        }
+
+        .detail-value {
+            font-weight: 500;
+        }
+
+        .bank-logo {
+            width: 60px;
+            height: 60px;
+            background: #f0f4f8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .prank-reveal {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .love-message {
+            margin-top: 2rem;
+            font-size: 1.2rem;
+            color: #e91e63;
+            font-weight: 600;
+            display: none;
+            animation: fadeIn 2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        /* Mobile-specific optimizations */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.1rem;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .card {
+                padding: 1.2rem;
+            }
+            .input-field {
+                padding: 0.9rem;
+            }
+            .btn {
+                padding: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="#" class="back-btn">←</a>
+        <h1>Secure Money Transfer</h1>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-title">
+                <span>💸</span> Transfer Details
+            </div>
+            
+            <div class="input-group">
+                <label for="recipient">Recipient Name</label>
+                <input type="text" id="recipient" class="input-field" placeholder="John Doe" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="account">Account Number</label>
+                <input type="text" id="account" class="input-field" placeholder="1234 5678 9012 3456" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="bank">Bank</label>
+                <select id="bank" class="input-field" required>
+                    <option value="" disabled selected>Select bank</option>
+                    <option value="chase">Opay</option>
+                    <option value="boa">Palmpay</option>
+                    <option value="wells">GTBank</option>
+                    <option value="citi">Access Bank</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="amount">Amount (Naira)</label>
+                <input type="number" id="amount" class="input-field" placeholder="0.00" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="reference">Reference (Optional)</label>
+                <input type="text" id="reference" class="input-field" placeholder="e.g. Gift">
+            </div>
+        </div>
+        
+        <button id="transfer-btn" class="btn">
+            <span id="btn-text">Confirm Transfer</span>
+            <div class="spinner" id="spinner"></div>
+        </button>
+        
+        <div class="progress-container" id="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <div class="bank-logo" id="bank-logo">$</div>
+            <div id="result-content">
+                <div class="result-icon">💳</div>
+                <div class="result-title">Ready to Transfer</div>
+                <div class="result-text">Enter details to initiate a secure transfer</div>
+            </div>
+            
+            <div class="confirmation-details" id="confirmation-details" style="display: none;">
+                <div class="detail-row">
+                    <span class="detail-label">Recipient:</span>
+                    <span class="detail-value" id="confirmation-recipient"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Account:</span>
+                    <span class="detail-value" id="confirmation-account"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Amount:</span>
+                    <span class="detail-value" id="confirmation-amount"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Fee:</span>
+                    <span class="detail-value">$0.00</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Total:</span>
+                    <span class="detail-value" id="confirmation-total"></span>
+                </div>
+            </div>
+            
+            <div class="security-badge">
+                <span>🔒</span>
+                <span>Secured with 256-bit encryption</span>
+            </div>
+            
+            <div class="prank-reveal" id="prank-reveal">
+                <div class="result-icon">😂</div>
+                <div class="result-title">PRANK ALERT!</div>
+                <div class="result-text">No money was actually transferred!</div>
+            <div class="love-message" id="love-message">
+                Loving you was never a mistake ❤️
+            </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const transferBtn = document.getElementById('transfer-btn');
+        const btnText = document.getElementById('btn-text');
+        const spinner = document.getElementById('spinner');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const resultContainer = document.getElementById('result-container');
+        const resultContent = document.getElementById('result-content');
+        const confirmationDetails = document.getElementById('confirmation-details');
+        const prankReveal = document.getElementById('prank-reveal');
+        const loveMessage = document.getElementById('love-message');
+        
+        // Form fields
+        const recipientInput = document.getElementById('recipient');
+        const accountInput = document.getElementById('account');
+        const bankSelect = document.getElementById('bank');
+        const amountInput = document.getElementById('amount');
+        const referenceInput = document.getElementById('reference');
+        
+        // Confirmation fields
+        const confirmationRecipient = document.getElementById('confirmation-recipient');
+        const confirmationAccount = document.getElementById('confirmation-account');
+        const confirmationAmount = document.getElementById('confirmation-amount');
+        const confirmationTotal = document.getElementById('confirmation-total');
+        const bankLogo = document.getElementById('bank-logo');
+
+        // Bank logos (using emoji as fallback)
+        const bankLogos = {
+            'chase': '🏦',
+            'boa': '🏛️',
+            'wells': '🏢',
+            'citi': '🏤'
+        };
+
+        // Simulate transfer
+        transferBtn.addEventListener('click', () => {
+            // Validate inputs
+            if (!recipientInput.value || !accountInput.value || !bankSelect.value || !amountInput.value) {
+                showError("Please fill in all required fields");
+                return;
+            }
+            
+            if (isNaN(amountInput.value) || parseFloat(amountInput.value) <= 0) {
+                showError("Please enter a valid amount");
+                return;
+            }
+            
+            // Start transfer process
+            startTransfer();
+        });
+
+        function startTransfer() {
+            // Show loading state
+            transferBtn.disabled = true;
+            btnText.textContent = "Processing...";
+            spinner.style.display = "block";
+            progressContainer.style.display = "block";
+            
+            // Update confirmation details
+            confirmationRecipient.textContent = recipientInput.value;
+            confirmationAccount.textContent = formatAccountNumber(accountInput.value);
+            confirmationAmount.textContent = `$${parseFloat(amountInput.value).toFixed(2)}`;
+            confirmationTotal.textContent = `$${parseFloat(amountInput.value).toFixed(2)}`;
+            bankLogo.textContent = bankLogos[bankSelect.value] || '$';
+            
+            // Simulate progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 10;
+                progressBar.style.width = `${Math.min(progress, 100)}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    completeTransfer();
+                }
+            }, 300);
+        }
+
+        function completeTransfer() {
+            // Show success state
+            transferBtn.disabled = false;
+            btnText.textContent = "Transfer Complete";
+            spinner.style.display = "none";
+            
+            // Update result display
+            resultContent.innerHTML = `
+                <div class="result-icon">✅</div>
+                <div class="result-title">Transfer Successful</div>
+                <div class="result-text">Your money has been sent securely</div>
+            `;
+            confirmationDetails.style.display = "block";
+            
+            // After 3 seconds, reveal prank
+            setTimeout(() => {
+                resultContainer.classList.add('shake');
+                prankReveal.style.display = "block";
+                confirmationDetails.style.display = "none";
+                resultContent.style.display = "none";
+                
+                // After 5 seconds, show love message
+                setTimeout(() => {
+                    loveMessage.style.display = "block";
+                }, 5000);
+            }, 3000);
+        }
+
+        function showError(message) {
+            resultContent.innerHTML = `
+                <div class="result-icon">❌</div>
+                <div class="result-title">Transfer Failed</div>
+                <div class="result-text">${message}</div>
+            `;
+            resultContainer.style.animation = "shake 0.5s";
+            setTimeout(() => {
+                resultContainer.style.animation = "";
+            }, 500);
+        }
+
+        function formatAccountNumber(number) {
+            return number.replace(/\s/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
+        }
+
+        // Format account number as user types
+        accountInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/\s/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
+        });
+    </script>
+</body>
+</html>
